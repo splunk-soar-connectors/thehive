@@ -27,7 +27,7 @@ from bs4 import BeautifulSoup
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
-from thehive_consts import *
+import thehive_consts as consts
 
 
 class RetVal(tuple):
@@ -57,7 +57,7 @@ class ThehiveConnector(BaseConnector):
         :return: error message
         """
         error_code = None
-        err_msg = ERR_MSG_UNAVAILABLE
+        err_msg = consts.ERR_MSG_UNAVAILABLE
 
         try:
             if hasattr(e, "args"):
@@ -209,7 +209,7 @@ class ThehiveConnector(BaseConnector):
                     verify=config.get("verify_server_cert", True),
                     params=params,
                     files=files,
-                    timeout=DEFAULT_TIMEOUT,
+                    timeout=consts.DEFAULT_TIMEOUT,
                 )
             else:
                 r = request_func(
@@ -219,13 +219,13 @@ class ThehiveConnector(BaseConnector):
                     verify=config.get("verify_server_cert", True),
                     params=params,
                     files=files,
-                    timeout=DEFAULT_TIMEOUT,
+                    timeout=consts.DEFAULT_TIMEOUT,
                 )
         except requests.exceptions.InvalidURL as e:
             self.debug_print(self._get_error_message_from_exception(e))
             return RetVal(
                 action_result.set_status(
-                    phantom.APP_ERROR, THEHIVE_ERR_INVALID_URL.format(url=url)
+                    phantom.APP_ERROR, consts.THEHIVE_ERR_INVALID_URL.format(url=url)
                 ),
                 resp_json,
             )
@@ -233,7 +233,7 @@ class ThehiveConnector(BaseConnector):
             self.debug_print(self._get_error_message_from_exception(e))
             return RetVal(
                 action_result.set_status(
-                    phantom.APP_ERROR, THEHIVE_ERR_CONNECTION_REFUSED.format(url=url)
+                    phantom.APP_ERROR, consts.THEHIVE_ERR_CONNECTION_REFUSED.format(url=url)
                 ),
                 resp_json,
             )
@@ -241,7 +241,7 @@ class ThehiveConnector(BaseConnector):
             self.debug_print(self._get_error_message_from_exception(e))
             return RetVal(
                 action_result.set_status(
-                    phantom.APP_ERROR, THEHIVE_ERR_INVALID_SCHEMA.format(url=url)
+                    phantom.APP_ERROR, consts.THEHIVE_ERR_INVALID_SCHEMA.format(url=url)
                 ),
                 resp_json,
             )
@@ -251,7 +251,7 @@ class ThehiveConnector(BaseConnector):
             return RetVal(
                 action_result.set_status(
                     phantom.APP_ERROR,
-                    THEHIVE_ERR_CONNECTING_TO_SERVER.format(error=error_message),
+                    consts.THEHIVE_ERR_CONNECTING_TO_SERVER.format(error=error_message),
                 ),
                 resp_json,
             )
@@ -294,17 +294,17 @@ class ThehiveConnector(BaseConnector):
 
         try:
             severity = param.get("severity", "Medium")
-            int_severity = THEHIVE_SEVERITY_DICT[severity]
+            int_severity = consts.THEHIVE_SEVERITY_DICT[severity]
             data.update({"severity": int_severity})
         except KeyError:
-            return action_result.set_status(phantom.APP_ERROR, THEHIVE_ERR_INVALID_SEVERITY)
+            return action_result.set_status(phantom.APP_ERROR, consts.THEHIVE_ERR_INVALID_SEVERITY)
 
         try:
             tlp = param.get("tlp", "Amber")
-            int_tlp = THEHIVE_TLP_DICT[tlp]
+            int_tlp = consts.THEHIVE_TLP_DICT[tlp]
             data.update({"tlp": int_tlp})
         except KeyError:
-            return action_result.set_status(phantom.APP_ERROR, THEHIVE_ERR_INVALID_TLP)
+            return action_result.set_status(phantom.APP_ERROR, consts.THEHIVE_ERR_INVALID_TLP)
 
         if "owner" in param:
             data.update({"owner": param.get("owner")})
@@ -430,8 +430,8 @@ class ThehiveConnector(BaseConnector):
 
         title = param["title"]
         status = param["status"]
-        if status not in THEHIVE_STATUS_LIST:
-            return action_result.set_status(phantom.APP_ERROR, THEHIVE_ERR_INVALID_STATUS)
+        if status not in consts.THEHIVE_STATUS_LIST:
+            return action_result.set_status(phantom.APP_ERROR, consts.THEHIVE_ERR_INVALID_STATUS)
         data = dict()
         data.update({"title": title, "status": status})
         endpoint = f"api/case/{case_id}/task"
@@ -471,7 +471,7 @@ class ThehiveConnector(BaseConnector):
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             return action_result.set_status(
-                phantom.APP_ERROR, THEHIVE_ERR_FIELDS_JSON_PARSE.format(error=error_message)
+                phantom.APP_ERROR, consts.THEHIVE_ERR_FIELDS_JSON_PARSE.format(error=error_message)
             )
         data.update(search)
         headers = {"Content-Type": "application/json", "Authorization": self._auth_token}
@@ -500,8 +500,8 @@ class ThehiveConnector(BaseConnector):
         title = param.get("task_title")
         owner = param.get("task_owner")
         status = param.get("task_status")
-        if status and status not in THEHIVE_STATUS_LIST:
-            return action_result.set_status(phantom.APP_ERROR, THEHIVE_ERR_INVALID_STATUS)
+        if status and status not in consts.THEHIVE_STATUS_LIST:
+            return action_result.set_status(phantom.APP_ERROR, consts.THEHIVE_ERR_INVALID_STATUS)
         description = param.get("task_description")
 
         if title:
@@ -541,7 +541,8 @@ class ThehiveConnector(BaseConnector):
             error_message = self._get_error_message_from_exception(e)
             return RetVal(
                 action_result.set_status(
-                    phantom.APP_ERROR, THEHIVE_ERR_FIELDS_JSON_PARSE.format(error=error_message)
+                    phantom.APP_ERROR,
+                    consts.THEHIVE_ERR_FIELDS_JSON_PARSE.format(error=error_message),
                 ),
                 None,
             )
@@ -555,8 +556,8 @@ class ThehiveConnector(BaseConnector):
 
         case_id = param.get("ticket_id")
         data_type = param.get("data_type")
-        if data_type and data_type not in THEHIVE_DATA_TYPE_LIST:
-            return action_result.set_status(phantom.APP_ERROR, THEHIVE_ERR_INVALID_DATA_TYPE)
+        if data_type and data_type not in consts.THEHIVE_DATA_TYPE_LIST:
+            return action_result.set_status(phantom.APP_ERROR, consts.THEHIVE_ERR_INVALID_DATA_TYPE)
 
         # make rest call
         endpoint = "api/case/artifact/_search"
@@ -600,14 +601,14 @@ class ThehiveConnector(BaseConnector):
         data = dict()
         case_id = param["id"]
         data_type = param["data_type"]
-        if data_type not in THEHIVE_DATA_TYPE_LIST:
-            return action_result.set_status(phantom.APP_ERROR, THEHIVE_ERR_INVALID_DATA_TYPE)
+        if data_type not in consts.THEHIVE_DATA_TYPE_LIST:
+            return action_result.set_status(phantom.APP_ERROR, consts.THEHIVE_ERR_INVALID_DATA_TYPE)
         message = param.get("description")
         tlp = param.get("tlp", "Amber")
         try:
-            int_tlp = THEHIVE_TLP_DICT[tlp]
+            int_tlp = consts.THEHIVE_TLP_DICT[tlp]
         except KeyError:
-            return action_result.set_status(phantom.APP_ERROR, THEHIVE_ERR_INVALID_TLP)
+            return action_result.set_status(phantom.APP_ERROR, consts.THEHIVE_ERR_INVALID_TLP)
         tags = param.get("tags", "")
         try:
             tags = [x.strip() for x in tags.split(",")]
@@ -673,7 +674,9 @@ class ThehiveConnector(BaseConnector):
         elif ticket_type == "Alert":
             endpoint = f"api/alert/{case_id}/artifact"
         else:
-            return action_result.set_status(phantom.APP_ERROR, THEHIVE_ERR_INVALID_TICKET_TYPE)
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.THEHIVE_ERR_INVALID_TICKET_TYPE
+            )
         headers = {"Authorization": self._auth_token}
         mesg = {
             "dataType": data_type,
@@ -785,17 +788,17 @@ class ThehiveConnector(BaseConnector):
 
         try:
             severity = param.get("severity", "Medium")
-            int_severity = THEHIVE_SEVERITY_DICT[severity]
+            int_severity = consts.THEHIVE_SEVERITY_DICT[severity]
             data.update({"severity": int_severity})
         except KeyError:
-            return action_result.set_status(phantom.APP_ERROR, THEHIVE_ERR_INVALID_SEVERITY)
+            return action_result.set_status(phantom.APP_ERROR, consts.THEHIVE_ERR_INVALID_SEVERITY)
 
         try:
             tlp = param.get("tlp", "Amber")
-            int_tlp = THEHIVE_TLP_DICT[tlp]
+            int_tlp = consts.THEHIVE_TLP_DICT[tlp]
             data.update({"tlp": int_tlp})
         except KeyError:
-            return action_result.set_status(phantom.APP_ERROR, THEHIVE_ERR_INVALID_TLP)
+            return action_result.set_status(phantom.APP_ERROR, consts.THEHIVE_ERR_INVALID_TLP)
 
         tags = param.get("tags", "")
         tags = [x.strip() for x in tags.split(",")]
@@ -808,11 +811,13 @@ class ThehiveConnector(BaseConnector):
                 artifacts_json = json.loads(artifacts)
                 if not isinstance(artifacts_json, list):
                     return action_result.set_status(
-                        phantom.APP_ERROR, THEHIVE_ERR_INVALID_ARTIFACTS
+                        phantom.APP_ERROR, consts.THEHIVE_ERR_INVALID_ARTIFACTS
                     )
                 data.update({"artifacts": artifacts_json})
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, THEHIVE_ERR_INVALID_ARTIFACTS)
+                return action_result.set_status(
+                    phantom.APP_ERROR, consts.THEHIVE_ERR_INVALID_ARTIFACTS
+                )
 
         endpoint = "api/alert/"
         headers = {"Content-Type": "application/json", "Authorization": self._auth_token}
@@ -860,7 +865,7 @@ class ThehiveConnector(BaseConnector):
         ticket_id = param["id"]
 
         tactic = param["tactic"]
-        if tactic not in THEHIVE_TACTIC_LIST:
+        if tactic not in consts.THEHIVE_TACTIC_LIST:
             return action_result.set_status(
                 phantom.APP_ERROR, "Please provide valid value for the 'tactic' parameter"
             )
@@ -971,7 +976,7 @@ class ThehiveConnector(BaseConnector):
         if not isinstance(self._state, dict):
             self.debug_print("Resetting the state file with the default format")
             self._state = {"app_version": self.get_app_json().get("app_version")}
-            return self.set_status(phantom.APP_ERROR, THEHIVE_STATE_FILE_CORRUPT_ERR)
+            return self.set_status(phantom.APP_ERROR, consts.THEHIVE_STATE_FILE_CORRUPT_ERR)
 
         config = self.get_config()
         self._base_url = config["base_url"]
@@ -1022,7 +1027,7 @@ if __name__ == "__main__":
         try:
             login_url = f"{BaseConnector._get_phantom_base_url()}login"
             print("Accessing the Login page")
-            r = requests.get(login_url, verify=verify, timeout=DEFAULT_TIMEOUT)
+            r = requests.get(login_url, verify=verify, timeout=consts.DEFAULT_TIMEOUT)
             csrftoken = r.cookies["csrftoken"]
 
             data = dict()
@@ -1036,7 +1041,7 @@ if __name__ == "__main__":
 
             print("Logging into Platform to get the session id")
             r2 = requests.post(
-                login_url, verify=verify, data=data, headers=headers, timeout=DEFAULT_TIMEOUT
+                login_url, verify=verify, data=data, headers=headers, timeout=consts.DEFAULT_TIMEOUT
             )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
