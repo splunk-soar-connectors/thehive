@@ -82,7 +82,8 @@ class ThehiveConnector(BaseConnector):
 
         return RetVal(
             action_result.set_status(
-                phantom.APP_ERROR, f"Status Code: {response.status_code}. Empty response and no information in the header."
+                phantom.APP_ERROR,
+                f"Status Code: {response.status_code}. Empty response and no information in the header.",
             ),
             None,
         )
@@ -115,14 +116,21 @@ class ThehiveConnector(BaseConnector):
             resp_json = r.json()
         except Exception as e:
             self.debug_print(self._get_error_message_from_exception(e))
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         try:
             if resp_json.get("type") and resp_json.get("message"):
@@ -168,7 +176,16 @@ class ThehiveConnector(BaseConnector):
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
-    def _make_rest_call(self, endpoint, action_result, headers=None, params=None, data=None, method="get", files=None):
+    def _make_rest_call(
+        self,
+        endpoint,
+        action_result,
+        headers=None,
+        params=None,
+        data=None,
+        method="get",
+        files=None,
+    ):
         config = self.get_config()
 
         resp_json = None
@@ -176,7 +193,9 @@ class ThehiveConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         # Create a URL to connect to
         url = f"{self._base_url}{endpoint}"
@@ -204,13 +223,28 @@ class ThehiveConnector(BaseConnector):
                 )
         except requests.exceptions.InvalidURL as e:
             self.debug_print(self._get_error_message_from_exception(e))
-            return RetVal(action_result.set_status(phantom.APP_ERROR, THEHIVE_ERR_INVALID_URL.format(url=url)), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, THEHIVE_ERR_INVALID_URL.format(url=url)
+                ),
+                resp_json,
+            )
         except requests.exceptions.ConnectionError as e:
             self.debug_print(self._get_error_message_from_exception(e))
-            return RetVal(action_result.set_status(phantom.APP_ERROR, THEHIVE_ERR_CONNECTION_REFUSED.format(url=url)), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, THEHIVE_ERR_CONNECTION_REFUSED.format(url=url)
+                ),
+                resp_json,
+            )
         except requests.exceptions.InvalidSchema as e:
             self.debug_print(self._get_error_message_from_exception(e))
-            return RetVal(action_result.set_status(phantom.APP_ERROR, THEHIVE_ERR_INVALID_SCHEMA.format(url=url)), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, THEHIVE_ERR_INVALID_SCHEMA.format(url=url)
+                ),
+                resp_json,
+            )
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             self.debug_print(error_message)
@@ -277,7 +311,9 @@ class ThehiveConnector(BaseConnector):
 
         # make rest call
         headers = {"Content-Type": "application/json", "Authorization": self._auth_token}
-        ret_val, response = self._make_rest_call("api/case", action_result, params=None, data=data, headers=headers, method="post")
+        ret_val, response = self._make_rest_call(
+            "api/case", action_result, params=None, data=data, headers=headers, method="post"
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -298,7 +334,9 @@ class ThehiveConnector(BaseConnector):
         # make rest call
         endpoint = f"api/case/{case_id}"
         headers = {"Content-Type": "application/json", "Authorization": self._auth_token}
-        ret_val, response = self._make_rest_call(endpoint, action_result, params=None, headers=headers)
+        ret_val, response = self._make_rest_call(
+            endpoint, action_result, params=None, headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -327,7 +365,9 @@ class ThehiveConnector(BaseConnector):
 
         endpoint = f"api/case/{case_id}"
         headers = {"Content-Type": "application/json", "Authorization": self._auth_token}
-        ret_val, response = self._make_rest_call(endpoint, action_result, data=data, params=None, headers=headers, method="patch")
+        ret_val, response = self._make_rest_call(
+            endpoint, action_result, data=data, params=None, headers=headers, method="patch"
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -344,7 +384,9 @@ class ThehiveConnector(BaseConnector):
 
         headers = {"Authorization": self._auth_token}
         params = {"range": "all"}
-        ret_val, response = self._make_rest_call("api/case", action_result, params=params, headers=headers)
+        ret_val, response = self._make_rest_call(
+            "api/case", action_result, params=params, headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -364,7 +406,9 @@ class ThehiveConnector(BaseConnector):
 
         headers = {"Authorization": self._auth_token}
         params = {"range": "all"}
-        ret_val, response = self._make_rest_call("api/alert", action_result, params=params, headers=headers)
+        ret_val, response = self._make_rest_call(
+            "api/alert", action_result, params=params, headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -392,7 +436,9 @@ class ThehiveConnector(BaseConnector):
         data.update({"title": title, "status": status})
         endpoint = f"api/case/{case_id}/task"
         headers = {"Content-Type": "application/json", "Authorization": self._auth_token}
-        ret_val, response = self._make_rest_call(endpoint, action_result, params=None, data=data, headers=headers, method="post")
+        ret_val, response = self._make_rest_call(
+            endpoint, action_result, params=None, data=data, headers=headers, method="post"
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -424,10 +470,14 @@ class ThehiveConnector(BaseConnector):
             search = json.loads(search)
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, THEHIVE_ERR_FIELDS_JSON_PARSE.format(error=error_message))
+            return action_result.set_status(
+                phantom.APP_ERROR, THEHIVE_ERR_FIELDS_JSON_PARSE.format(error=error_message)
+            )
         data.update(search)
         headers = {"Content-Type": "application/json", "Authorization": self._auth_token}
-        ret_val, response = self._make_rest_call(endpoint, action_result, params=params, data=data, headers=headers, method="post")
+        ret_val, response = self._make_rest_call(
+            endpoint, action_result, params=params, data=data, headers=headers, method="post"
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -465,7 +515,9 @@ class ThehiveConnector(BaseConnector):
 
         endpoint = f"api/case/task/{task_id}"
         headers = {"Content-Type": "application/json", "Authorization": self._auth_token}
-        ret_val, response = self._make_rest_call(endpoint, action_result, params=None, headers=headers, data=data, method="patch")
+        ret_val, response = self._make_rest_call(
+            endpoint, action_result, params=None, headers=headers, data=data, method="patch"
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -487,7 +539,12 @@ class ThehiveConnector(BaseConnector):
             fields = json.loads(fields)
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, THEHIVE_ERR_FIELDS_JSON_PARSE.format(error=error_message)), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, THEHIVE_ERR_FIELDS_JSON_PARSE.format(error=error_message)
+                ),
+                None,
+            )
 
         return RetVal(phantom.APP_SUCCESS, fields)
 
@@ -506,13 +563,17 @@ class ThehiveConnector(BaseConnector):
         headers = {"Content-Type": "application/json", "Authorization": self._auth_token}
         data = {"query": {"_parent": {"_type": "case", "_query": {"_id": case_id}}}}
         params = {"range": "all"}
-        ret_val, response = self._make_rest_call(endpoint, action_result, data=data, params=params, method="post", headers=headers)
+        ret_val, response = self._make_rest_call(
+            endpoint, action_result, data=data, params=params, method="post", headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         if data_type:
-            response_formatted = [responses for responses in response if responses.get("dataType") == data_type]
+            response_formatted = [
+                responses for responses in response if responses.get("dataType") == data_type
+            ]
         else:
             response_formatted = response
 
@@ -529,7 +590,9 @@ class ThehiveConnector(BaseConnector):
 
             action_result.add_data(resp)
 
-        return action_result.set_status(phantom.APP_SUCCESS, f"Num observables found: {len(response_formatted)}")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, f"Num observables found: {len(response_formatted)}"
+        )
 
     def _handle_create_observable(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -550,7 +613,10 @@ class ThehiveConnector(BaseConnector):
             tags = [x.strip() for x in tags.split(",")]
             tags = list(filter(None, tags))
         except Exception:
-            return action_result.set_status(phantom.APP_ERROR, "Tags format invalid. Please supply one or more tags separated by a comma")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "Tags format invalid. Please supply one or more tags separated by a comma",
+            )
 
         ioc = param.get("ioc", False)
         data = param.get("data", "")
@@ -560,30 +626,46 @@ class ThehiveConnector(BaseConnector):
             vault_id = param.get("vault_id")
 
             if not vault_id:
-                return action_result.set_status(phantom.APP_ERROR, "Parameter Vault ID is mandatory if 'data_type' is file")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Parameter Vault ID is mandatory if 'data_type' is file"
+                )
 
             try:
-                _, _, vault_file_info = ph_rules.vault_info(container_id=self.get_container_id(), vault_id=vault_id)
+                _, _, vault_file_info = ph_rules.vault_info(
+                    container_id=self.get_container_id(), vault_id=vault_id
+                )
                 vault_file_info = list(vault_file_info)
             except Exception as e:
                 error_message = self._get_error_message_from_exception(e)
                 self.debug_print(error_message)
                 return action_result.set_status(
-                    phantom.APP_ERROR, f"Unable to find specified Vault file. Please check Vault ID and try again. {error_message}"
+                    phantom.APP_ERROR,
+                    f"Unable to find specified Vault file. Please check Vault ID and try again. {error_message}",
                 )
 
             if len(vault_file_info) != 1:
-                return action_result.set_status(phantom.APP_ERROR, "Unable to find specified Vault file. Please check Vault ID and try again.")
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    "Unable to find specified Vault file. Please check Vault ID and try again.",
+                )
 
             vault_file_info = vault_file_info[0]
             file_path = vault_file_info.get("path")
             file_name = vault_file_info.get("name")
 
             # file name is being ignored by Hive. It uses the file_path.
-            file_data = {"attachment": (file_name, open(file_path, "rb"), magic.Magic(mime=True).from_file(file_path))}
+            file_data = {
+                "attachment": (
+                    file_name,
+                    open(file_path, "rb"),
+                    magic.Magic(mime=True).from_file(file_path),
+                )
+            }
         else:
             if not data:
-                return action_result.set_status(phantom.APP_ERROR, "Parameter 'data' is mandatory if 'data_type' is not file")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Parameter 'data' is mandatory if 'data_type' is not file"
+                )
 
         ticket_type = param.get("ticket_type", "Ticket")
         if ticket_type == "Ticket":
@@ -609,12 +691,20 @@ class ThehiveConnector(BaseConnector):
             data = {"_json": json.dumps(mesg)}
 
             ret_val, response = self._make_rest_call(
-                endpoint, action_result, params=None, headers=headers, data=data, method="post", files=file_data
+                endpoint,
+                action_result,
+                params=None,
+                headers=headers,
+                data=data,
+                method="post",
+                files=file_data,
             )
         else:
             mesg["data"] = data
             headers["Content-Type"] = "application/json"
-            ret_val, response = self._make_rest_call(endpoint, action_result, params=None, headers=headers, data=mesg, method="post")
+            ret_val, response = self._make_rest_call(
+                endpoint, action_result, params=None, headers=headers, data=mesg, method="post"
+            )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -660,7 +750,9 @@ class ThehiveConnector(BaseConnector):
         data.update({"message": message})
         endpoint = f"api/case/task/{task_id}/log"
         headers = {"Content-Type": "application/json", "Authorization": self._auth_token}
-        ret_val, response = self._make_rest_call(endpoint, action_result, params=None, data=data, headers=headers, method="post")
+        ret_val, response = self._make_rest_call(
+            endpoint, action_result, params=None, data=data, headers=headers, method="post"
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -715,14 +807,18 @@ class ThehiveConnector(BaseConnector):
             try:
                 artifacts_json = json.loads(artifacts)
                 if not isinstance(artifacts_json, list):
-                    return action_result.set_status(phantom.APP_ERROR, THEHIVE_ERR_INVALID_ARTIFACTS)
+                    return action_result.set_status(
+                        phantom.APP_ERROR, THEHIVE_ERR_INVALID_ARTIFACTS
+                    )
                 data.update({"artifacts": artifacts_json})
             except Exception:
                 return action_result.set_status(phantom.APP_ERROR, THEHIVE_ERR_INVALID_ARTIFACTS)
 
         endpoint = "api/alert/"
         headers = {"Content-Type": "application/json", "Authorization": self._auth_token}
-        ret_val, response = self._make_rest_call(endpoint, action_result, data=data, headers=headers, method="post")
+        ret_val, response = self._make_rest_call(
+            endpoint, action_result, data=data, headers=headers, method="post"
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -765,21 +861,33 @@ class ThehiveConnector(BaseConnector):
 
         tactic = param["tactic"]
         if tactic not in THEHIVE_TACTIC_LIST:
-            return action_result.set_status(phantom.APP_ERROR, "Please provide valid value for the 'tactic' parameter")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Please provide valid value for the 'tactic' parameter"
+            )
 
         os.environ["TZ"] = config.get("timezone", "UTC")
 
         if param.get("occur_date"):
             try:
-                date_time_obj = datetime.datetime.strptime(param.get("occur_date"), "%d-%m-%Y %H:%M")
+                date_time_obj = datetime.datetime.strptime(
+                    param.get("occur_date"), "%d-%m-%Y %H:%M"
+                )
             except Exception:
                 return action_result.set_status(
-                    phantom.APP_ERROR, "Please provide a valid date in the 'occur_date' parameter, supported format: DD-MM-YYYY hh:mm"
+                    phantom.APP_ERROR,
+                    "Please provide a valid date in the 'occur_date' parameter, supported format: DD-MM-YYYY hh:mm",
                 )
         else:
             date_time_obj = datetime.datetime.now()
 
-        data.update({"caseId": ticket_id, "patternId": pattern_id, "tactic": tactic, "occurDate": int(date_time_obj.timestamp() * 1000)})
+        data.update(
+            {
+                "caseId": ticket_id,
+                "patternId": pattern_id,
+                "tactic": tactic,
+                "occurDate": int(date_time_obj.timestamp() * 1000),
+            }
+        )
 
         if param.get("description"):
             data["description"] = param.get("description")
@@ -787,7 +895,9 @@ class ThehiveConnector(BaseConnector):
         # make rest call
         endpoint = "api/v1/procedure"
         headers = {"Content-Type": "application/json", "Authorization": self._auth_token}
-        ret_val, response = self._make_rest_call(endpoint, action_result, data=data, headers=headers, method="post")
+        ret_val, response = self._make_rest_call(
+            endpoint, action_result, data=data, headers=headers, method="post"
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -891,7 +1001,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
@@ -923,7 +1035,9 @@ if __name__ == "__main__":
             headers["Referer"] = login_url
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post(login_url, verify=verify, data=data, headers=headers, timeout=DEFAULT_TIMEOUT)
+            r2 = requests.post(
+                login_url, verify=verify, data=data, headers=headers, timeout=DEFAULT_TIMEOUT
+            )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
             print(f"Unable to get session id from the platform. Error: {e!s}")
