@@ -1,7 +1,7 @@
 # TheHive
 
 Publisher: Splunk <br>
-Connector Version: 3.0.1 <br>
+Connector Version: 3.0.2 <br>
 Product Vendor: TheHive Project <br>
 Product Name: TheHive <br>
 Minimum Product Version: 7.0.0
