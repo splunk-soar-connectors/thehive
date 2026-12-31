@@ -14,8 +14,8 @@
     "utctime_updated": "2026-07-21T13:58:08.893372Z",
     "package_name": "phantom_thehive",
     "main_module": "thehive_connector.py",
-    "min_phantom_version": "5.2.0",
-    "python_version": "3.9, 3.13",
+    "min_phantom_version": "7.0.0",
+    "python_version": "3.13",
     "fips_compliant": true,
     "app_wizard_version": "1.0.0",
     "latest_tested_versions": [
@@ -4669,9 +4669,6 @@
                 "input_file": "wheels/py3/soupsieve-2.3.2.post1-py3-none-any.whl"
             }
         ]
-    },
-    "pip39_dependencies": {
-        "wheel": []
     },
     "pip313_dependencies": {
         "wheel": []

@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 3.0.1 <br>
 Product Vendor: TheHive Project <br>
 Product Name: TheHive <br>
-Minimum Product Version: 5.2.0
+Minimum Product Version: 7.0.0
 
 This app integrates with an instance of TheHive to perform ticketing actions
 
