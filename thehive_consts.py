@@ -1,4 +1,4 @@
-# File: thehive_consts.py
+# This source file is thehive_consts.py.
 #
 # Copyright (c) 2018-2026 Splunk Inc.
 #
